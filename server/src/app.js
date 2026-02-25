@@ -5,7 +5,13 @@ const app = express();
 import todoRoutes from "./routes/todoRoutes.js"
 import userRoutes from "./routes/userRoutes.js"
 // Middlewares
-app.use(cors({origin:process.env.FRONTEND_URL}));
+app.use(cors({
+  origin: [
+    "http://localhost:5173",
+    "https://iccst.netlify.app"
+  ],
+  credentials: true,
+}));
 app.use(express.json());
 
 // Routes
