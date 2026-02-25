@@ -1,21 +1,31 @@
-import { Pool } from 'pg';
-import dotenv from 'dotenv';
+import pkg from "pg";
+import dotenv from "dotenv";
 
 dotenv.config();
 
-const pool = new Pool({
-  host: process.env.DB_HOST,
-  port: process.env.DB_PORT,
-  user: process.env.DB_USER,
-  password: process.env.DB_PASSWORD,
-  database: process.env.DB_NAME,
-});
+const { Pool } = pkg;
+
+const pool = new Pool(
+  process.env.DATABASE_URL
+    ? {
+        connectionString: process.env.DATABASE_URL,
+        ssl: {
+          rejectUnauthorized: false,
+        },
+      }
+    : {
+        host: process.env.DB_HOST,
+        port: process.env.DB_PORT,
+        user: process.env.DB_USER,
+        password: process.env.DB_PASSWORD,
+        database: process.env.DB_NAME,
+      }
+);
 
 export const query = (text, params) => pool.query(text, params);
 
 export const initDb = async () => {
   try {
-    // Users table
     await pool.query(`
       CREATE TABLE IF NOT EXISTS users (
         id SERIAL PRIMARY KEY,
@@ -25,7 +35,6 @@ export const initDb = async () => {
       );
     `);
 
-    // Todos table – now with user_id
     await pool.query(`
       CREATE TABLE IF NOT EXISTS todos (
         id SERIAL PRIMARY KEY,
@@ -36,8 +45,8 @@ export const initDb = async () => {
       );
     `);
 
-    console.log('Database tables are ready (users + todos)');
+    console.log("Database tables are ready (users + todos)");
   } catch (err) {
-    console.error('Error initializing database:', err);
+    console.error("Error initializing database:", err);
   }
 };
